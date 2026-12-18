@@ -1,0 +1,38 @@
+resource "aws_iam_user" "lb" {
+  name          = "loadbalancer"
+  path          = "/users/"
+  force_destroy = true
+
+  tags = {
+    DisplayName = "Load Balancer"
+  }
+}
+
+resource "aws_iam_user_group_membership" "lb_membership" {
+  user   = aws_iam_user.lb.name
+  groups = [aws_iam_group.developers.name]
+}
+
+resource "terraform_data" "login_profile" {
+  triggers_replace = [aws_iam_user.lb.name]
+
+  provisioner "local-exec" {
+    command = "${path.module}/create-login-profile.sh ${aws_iam_user.lb.name}"
+
+    environment = {
+      IAM_PASSWORD = var.iam_password
+    }
+  }
+}
+
+resource "terraform_data" "login_profile" {
+  triggers_replace = [aws_iam_user.lb.name]
+
+  provisioner "local-exec" {
+    command = "${path.module}/create-login-profile.sh ${aws_iam_user.lb.name}"
+
+    environment = {
+      IAM_PASSWORD = var.iam_password
+    }
+  }
+}
